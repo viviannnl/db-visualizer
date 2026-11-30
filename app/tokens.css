@@ -1,0 +1,138 @@
+/* ===========================================================================
+   creamy-crt · token contract (from Algorithm Visualizer, Model AV-1).
+   The state names (idle / compare / swap / sorted) are the source app's: rename them
+   for your product, keeping the four roles resting / live / changing / done.
+   The app is a piece of precision hardware: warm putty ABS chassis, machined
+   keys, and recessed CRT glass wells lit by amber/sage phosphor.
+   One theme by design (the chassis IS the identity). Every text pair below is
+   ≥ 4.5:1; component code references tokens only, never a literal colour
+   (example/tokens.test.ts fails the build if one appears outside this file).
+
+   Tints are derived, not retyped: a glow or wash is `color-mix()` of its base
+   token, so changing --phosphor (or any state colour) carries every tint with it.
+
+   Fills are SHADES, not see-through colour. Amber at 26% over the glass composites
+   to a brown at a third of its chroma (0.141 → 0.048) — and the bars are the biggest
+   coloured thing on screen, so the whole picture read muted. A fill is the same hue
+   at a lower lightness, holding as much chroma as sRGB allows there:
+   `oklch(from <base> L calc(c * k) h)`. The k's below are the measured gamut limits
+   (dark yellows and ambers hold much less chroma than dark reds and greens).
+   Text goes on the -low shade (state colour on it ≥ 5.1:1), or dark on the -dim shade.
+   =========================================================================== */
+:root {
+  /* ---- Chassis (cream ABS) ---- */
+  --chassis: #F2EDE2;            /* page */
+  --chassis-raised: #FAF7F0;     /* keys, cards, raised panels */
+  --chassis-sunk: #E9E2D4;       /* trays, grooves, current row */
+  --seam: #D6CEBF;               /* 1px structural hairlines */
+  --seam-strong: #C8BFAE;        /* key borders */
+  --seam-light: #FFFFFF;         /* top highlight on raised parts */
+  --bezel-lip: #E6DFD0;          /* shaded top of the molded lip the glass sits in */
+  --bezel-slope: #D3CAB8;        /* the chamfer that runs from the lip down to the glass */
+  --desk: #CFC6B3;               /* the surface a stand-alone unit sits on (see .unit) */
+  --shade: #46371E;              /* warm shadow cast on cream — never neutral grey */
+  --light: #FFFFFF;              /* speculars and sheen */
+  --void: #000000;               /* depth inside the glass well */
+
+  /* ---- Ink on cream ---- */
+  --ink: #24211D;                /* 14.9:1 */
+  --ink-2: #4A443B;              /*  8.6:1 */
+  --ink-3: #6B6357;              /*  5.0:1 — small labels */
+
+  /* ---- Signal accent (one, used sparingly: Play key, focus, notches) ---- */
+  --signal: #E2733A;
+  --signal-hi: #EE8A52;          /* key top */
+  --signal-edge: #C35C26;        /* key border */
+  --signal-shadow: #B9551F;      /* key skirt */
+  --signal-ink: #A04416;         /* text/lines on cream, ≥ 4.8:1 even on --chassis-sunk */
+  --signal-shade: #A9481B;       /* the coloured key's cast shadow */
+  --signal-burn: #501E05;        /* pressed-in shadow on signal parts */
+  --signal-wash: oklch(from var(--signal) 0.93 0.035 h);   /* the accent as a tint on cream: "you are here" (≥ 4.7:1 under every ink) */
+  --focus-ring: #B8541A;
+
+  /* ---- CRT glass ---- */
+  --glass: #181A17;
+  --glass-deep: #0F110E;
+  --glass-lit: #22261F;          /* centre of the tube, where the glass catches light */
+  --glass-edge: #2C2924;         /* bezel ring */
+  --phosphor: #E89B3C;           /* amber — 8.0:1 on glass */
+  --phosphor-hot: #FFC97A;       /* brightest beam: active/compare */
+  --phosphor-dim: #BB9E77;       /* secondary glass text, ≥ 6.5:1 */
+  --phosphor-faint: color-mix(in srgb, var(--phosphor) 16%, transparent);
+  --phosphor-line: color-mix(in srgb, var(--phosphor) 38%, transparent);
+  --phosphor-wire: color-mix(in srgb, var(--phosphor) 62%, transparent);   /* an edge not yet travelled: quiet, but always legible */
+  --phosphor-grid: color-mix(in srgb, var(--phosphor) 9%, transparent);
+  --phosphor-wash: color-mix(in srgb, var(--phosphor) 10%, transparent);   /* channel-change bloom */
+  --glow-tight: 0 0 8px color-mix(in srgb, var(--phosphor) 35%, transparent);
+  /* big numerals bloom a little: light scattering in the glass, still close to the glyph */
+  --glow-bloom: 0 0 6px color-mix(in srgb, currentColor 55%, transparent), 0 0 22px color-mix(in srgb, currentColor 28%, transparent);
+
+  /* ---- Algorithm states (on glass) ---- */
+  --compare: #FEDA77;            /* hottest beam — the lightest state (L 0.90) and a true yellow (C 0.125), not a pale cream */
+  /* a yellow darkened at its own hue turns olive; its shades lean toward orange to stay gold */
+  --compare-dim: oklch(from var(--compare) 0.60 calc(c * 0.95) calc(h - 12));
+  --compare-low: oklch(from var(--compare) 0.38 calc(c * 0.60) calc(h - 14));
+  --swap: #FF7A5C;
+  --swap-dim: oklch(from var(--swap) 0.47 calc(c * 0.85) h);
+  --swap-low: oklch(from var(--swap) 0.32 calc(c * 0.66) h);
+  --sorted: #78CB7F;             /* phosphor green — "done" has to be as alive as the rest (C 0.134; the old sage was 0.070) */
+  --sorted-dim: oklch(from var(--sorted) 0.43 calc(c * 0.80) h);
+  --sorted-low: oklch(from var(--sorted) 0.30 calc(c * 0.66) h);
+  --sorted-hot: #BEF5C1;         /* node labels on a green disc */
+  --swap-hot: #FFD0C2;           /* node label on the current (coral) disc */
+  --idle: var(--phosphor);
+  --idle-dim: oklch(from var(--idle) 0.42 calc(c * 0.62) h);   /* a resting bar is still a lit beam: real amber, one step quieter than a live one */
+  --idle-low: oklch(from var(--idle) 0.29 calc(c * 0.44) h);
+
+  /* ---- Algorithm states (printed on cream — darker ink variants) ---- */
+  --compare-ink: #8A5A12;        /* 5.0:1 */
+  --swap-ink: #A8402A;           /* 5.2:1 */
+  --sorted-ink: #3F6B3A;         /* 5.2:1 */
+
+  /* ---- Depth ---- */
+  /* A key is a moulded cap with a wall you can see: lit top edge, a darker curve at the foot of the
+     face, a 3px wall (lighter above, darker below), then the shadow it casts into its tray. */
+  --key-travel: 3px;
+  --shadow-key: inset 0 1px 0 var(--seam-light), inset 0 -2px 2px color-mix(in srgb, var(--shade) 9%, transparent),
+    0 1px 0 var(--seam-strong), 0 3px 0 var(--seam), 0 4px 0 color-mix(in srgb, var(--shade) 26%, transparent),
+    0 7px 9px -3px color-mix(in srgb, var(--shade) 26%, transparent);
+  --shadow-key-pressed: inset 0 2px 4px color-mix(in srgb, var(--shade) 24%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--shade) 8%, transparent), 0 1px 0 var(--seam-light);
+  --shadow-key-signal: inset 0 1px 0 color-mix(in srgb, var(--light) 50%, transparent), inset 0 -2px 2px color-mix(in srgb, var(--signal-burn) 22%, transparent),
+    0 1px 0 var(--signal-edge), 0 3px 0 var(--signal-shadow), 0 4px 0 color-mix(in srgb, var(--signal-burn) 55%, transparent),
+    0 7px 10px -3px color-mix(in srgb, var(--signal-shade) 42%, transparent);
+  --shadow-card: inset 0 1px 0 var(--seam-light), 0 1px 1px color-mix(in srgb, var(--shade) 5%, transparent), 0 6px 18px -8px color-mix(in srgb, var(--shade) 18%, transparent);
+  --shadow-card-hover: inset 0 1px 0 var(--seam-light), 0 1px 1px color-mix(in srgb, var(--shade) 6%, transparent), 0 14px 30px -12px color-mix(in srgb, var(--shade) 28%, transparent);
+  /* The tube sits behind the bezel: a deep shadow falls on it from the top lip, and the cream slopes
+     down to it (a darker band, then the lit rim of the slope) — that slope is what gives the glass depth. */
+  --shadow-well: inset 0 6px 22px color-mix(in srgb, var(--void) 72%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--void) 60%, transparent),
+    0 0 0 5px var(--bezel-slope), 0 -1px 0 5px color-mix(in srgb, var(--shade) 30%, transparent), 0 1px 0 6px var(--seam-light);
+  --shadow-tray: inset 0 2px 4px color-mix(in srgb, var(--shade) 22%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--shade) 7%, transparent), 0 1px 0 var(--seam-light);
+  /* a deeper recess for whole panels (the course bay): shaded under its top lip, lit along the bottom one */
+  --shadow-bay: inset 0 2px 5px color-mix(in srgb, var(--shade) 14%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--shade) 7%, transparent), 0 1px 0 var(--seam-light);
+  /* a module seated on the chassis: the same molded lip as the CRT bezel, scaled down */
+  --shadow-module: inset 0 1px 0 var(--seam-light), inset 0 -1px 0 var(--seam), 0 1px 2px color-mix(in srgb, var(--shade) 8%, transparent), 0 14px 32px -22px color-mix(in srgb, var(--shade) 32%, transparent);
+
+  /* ---- Type ---- */
+  /* --font-inter etc. are set by a font loader (next/font) when there is one. Each var() carries
+     a fallback: an unset var() with none makes the whole declaration invalid, and every piece of
+     text silently falls back to the browser's default serif. */
+  --font-family-body: var(--font-inter, "Inter"), ui-sans-serif, system-ui, sans-serif;
+  --font-family-mono: var(--font-plex-mono, "IBM Plex Mono"), ui-monospace, Menlo, monospace;
+  --font-family-display: var(--font-instrument, "Instrument Serif"), Georgia, serif;
+  --tracking-label: 0.08em;
+
+  /* ---- Radii ---- */
+  --radius-key: 8px;
+  --radius-card: 14px;
+  --radius-bezel: 26px;
+  --radius-glass: 18px;
+
+  /* ---- Motion ---- */
+  --motion-fast: 140ms;
+  --motion-normal: 240ms;
+  --motion-decay: 720ms;         /* phosphor persistence: how long a trace takes to die away */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* decay, not arrival: --ease-out spends 70% of the change in the first fifth, which made a
+     trace vanish before it could be read. This one is closer to an exponential fall-off. */
+  --ease-decay: cubic-bezier(0.3, 0.55, 0.45, 1);
+}

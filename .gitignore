@@ -1,0 +1,5 @@
+node_modules/
+.next/
+.next-*/
+.DS_Store
+tsconfig.tsbuildinfo
