@@ -42,3 +42,8 @@ npm test
 ```
 
 Next.js 15 (App Router), TypeScript, plain CSS. Ideas and the original plan: `docs/brainstorm.md`.
+
+## Rebuild it yourself
+
+`docs/rebuild/` has a project brief and step-by-step prompts (in Chinese) for building this app
+from an empty folder with any AI coding assistant and any model.
